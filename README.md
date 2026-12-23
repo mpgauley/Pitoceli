@@ -5,7 +5,14 @@ NumPy 2D arrays, and rectangular lists as worksheets in one persistent Python
 session. The Python bar runs expressions and statements; editing a worksheet
 cell writes the value back to its Python object.
 
-## Run on Windows
+## Install on Windows
+
+Download the latest `PyCell-Setup-*.exe` from
+[GitHub Releases](https://github.com/mpgauley/PyCell/releases/latest). The
+per-user installer includes the application and its Python/pandas runtime, so
+Rust and Python do not need to be installed separately.
+
+## Run from source
 
 Install Rust with rustup, Python 3.10 or later, and Visual Studio Build Tools
 with the C++ workload, then run:
@@ -17,6 +24,10 @@ with the C++ workload, then run:
 The script creates the project `.venv`, installs pandas and NumPy, and launches
 the Rust desktop application. Alternatively, run `cargo run --release` after
 installing the requirements into `.venv`.
+
+To build the Windows installer locally, install Inno Setup 6 and run
+`.\packaging\build-windows.ps1` from PowerShell. Pushing a `v*` version tag
+builds the installer and publishes it as a GitHub Release asset.
 
 The starter workbook contains `sales` (a DataFrame) and `matrix` (a NumPy
 array). Try commands such as `sales.head()` or

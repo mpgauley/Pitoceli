@@ -1,4 +1,6 @@
 .venv/
 target/
+dist/
+pycell-worker.spec
 __pycache__/
 *.py[cod]

@@ -35,22 +35,43 @@ struct PythonWorker {
 impl PythonWorker {
     fn start() -> Result<Self, String> {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        let venv_python = root.join(".venv").join("Scripts").join("python.exe");
-        let python = if venv_python.exists() {
-            venv_python
+        let executable_dir = std::env::current_exe()
+            .ok()
+            .and_then(|path| path.parent().map(Path::to_path_buf));
+        let bundled_worker = executable_dir
+            .as_ref()
+            .map(|path| path.join("pycell-worker").join("pycell-worker.exe"))
+            .filter(|path| path.is_file());
+
+        let mut command = if let Some(worker) = bundled_worker {
+            let mut command = Command::new(worker);
+            command.current_dir(executable_dir.as_deref().unwrap_or(&root));
+            command
         } else {
-            PathBuf::from("python")
+            let venv_python = root.join(".venv").join("Scripts").join("python.exe");
+            let python = if venv_python.exists() {
+                venv_python
+            } else {
+                PathBuf::from("python")
+            };
+            let worker_path = root.join("python").join("worker.py");
+            let mut command = Command::new(python);
+            command.arg("-u").arg(worker_path).current_dir(&root);
+            command
         };
-        let worker_path = root.join("python").join("worker.py");
-        let mut child = Command::new(python)
-            .arg("-u")
-            .arg(worker_path)
-            .current_dir(&root)
+
+        command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::inherit())
+            .stderr(Stdio::inherit());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x08000000);
+        }
+        let mut child = command
             .spawn()
-            .map_err(|error| format!("Could not start Python: {error}"))?;
+            .map_err(|error| format!("Could not start the Python worker: {error}"))?;
         let input = child
             .stdin
             .take()
@@ -231,21 +252,18 @@ impl PyCellApp {
                 serde_json::from_str::<WorkbookFile>(&contents).map_err(|error| error.to_string())
             });
         match loaded {
-            Ok(document) => {
-                match serde_json::to_value(document) {
-                    Ok(payload) => {
-                        if self.request(json!({"action": "load", "document": payload})) {
-                            self.workbook_path = Some(path);
-                            self.output =
-                                "Workbook loaded into the active Python environment.".into();
-                        }
-                    }
-                    Err(error) => {
-                        self.status = "Open failed".into();
-                        self.output = error.to_string();
+            Ok(document) => match serde_json::to_value(document) {
+                Ok(payload) => {
+                    if self.request(json!({"action": "load", "document": payload})) {
+                        self.workbook_path = Some(path);
+                        self.output = "Workbook loaded into the active Python environment.".into();
                     }
                 }
-            }
+                Err(error) => {
+                    self.status = "Open failed".into();
+                    self.output = error.to_string();
+                }
+            },
             Err(error) => {
                 self.status = "Open failed".into();
                 self.output = error;
@@ -307,8 +325,7 @@ impl eframe::App for PyCellApp {
                         .desired_width(f32::INFINITY),
                 );
                 let run = ui.button("Run");
-                if (response.lost_focus()
-                    && ui.input(|input| input.key_pressed(egui::Key::Enter)))
+                if (response.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter)))
                     || run.clicked()
                 {
                     self.run_command();
@@ -363,10 +380,7 @@ impl eframe::App for PyCellApp {
                                 for column in 0..column_count {
                                     if is_dataframe {
                                         ui.strong(
-                                            columns
-                                                .get(column)
-                                                .map(value_text)
-                                                .unwrap_or_default(),
+                                            columns.get(column).map(value_text).unwrap_or_default(),
                                         );
                                     } else {
                                         ui.strong(column_label(column));
@@ -389,9 +403,9 @@ impl eframe::App for PyCellApp {
                                         );
                                         let value_changed = cell != &value_text(value);
                                         let enter_pressed = response.has_focus()
-                                            && ui.input(|input| input.key_pressed(egui::Key::Enter));
-                                        if value_changed
-                                            && (response.lost_focus() || enter_pressed)
+                                            && ui
+                                                .input(|input| input.key_pressed(egui::Key::Enter));
+                                        if value_changed && (response.lost_focus() || enter_pressed)
                                         {
                                             pending_edit = Some((
                                                 sheet_name.clone(),
@@ -446,6 +460,19 @@ fn column_label(mut column: usize) -> String {
 }
 
 fn environment_label() -> String {
+    if std::env::current_exe()
+        .ok()
+        .and_then(|path| path.parent().map(Path::to_path_buf))
+        .map(|path| {
+            path.join("pycell-worker")
+                .join("pycell-worker.exe")
+                .is_file()
+        })
+        .unwrap_or(false)
+    {
+        return "Bundled Python".into();
+    }
+
     if PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join(".venv")
         .exists()
