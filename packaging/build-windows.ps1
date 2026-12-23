@@ -23,14 +23,14 @@ if (-not $vsInstallPath) {
 }
 
 $vsDevCmd = Join-Path $vsInstallPath "Common7\Tools\VsDevCmd.bat"
-if (-not ("PyCell.NativePath" -as [type])) {
-    Add-Type -Namespace PyCell -Name NativePath -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)] public static extern uint GetShortPathName(string longPath, System.Text.StringBuilder shortPath, uint bufferSize);'
+if (-not ("Pitoceli.NativePath" -as [type])) {
+    Add-Type -Namespace Pitoceli -Name NativePath -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)] public static extern uint GetShortPathName(string longPath, System.Text.StringBuilder shortPath, uint bufferSize);'
 }
 
 $vsDevCmdBuffer = New-Object System.Text.StringBuilder 4096
-$vsDevCmdLength = [PyCell.NativePath]::GetShortPathName($vsDevCmd, $vsDevCmdBuffer, $vsDevCmdBuffer.Capacity)
+$vsDevCmdLength = [Pitoceli.NativePath]::GetShortPathName($vsDevCmd, $vsDevCmdBuffer, $vsDevCmdBuffer.Capacity)
 $projectBuffer = New-Object System.Text.StringBuilder 4096
-$projectLength = [PyCell.NativePath]::GetShortPathName((Get-Location).Path, $projectBuffer, $projectBuffer.Capacity)
+$projectLength = [Pitoceli.NativePath]::GetShortPathName((Get-Location).Path, $projectBuffer, $projectBuffer.Capacity)
 if ($vsDevCmdLength -eq 0 -or $projectLength -eq 0) {
     throw "Could not resolve paths for the Visual Studio build environment."
 }
@@ -50,7 +50,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $pyInstallerDist = Join-Path (Get-Location) "dist\pyinstaller"
 $packageDir = Join-Path (Get-Location) "dist\package"
-$workerPackageDir = Join-Path $packageDir "pycell-worker"
+$workerPackageDir = Join-Path $packageDir "pitoceli-worker"
 if (Test-Path $pyInstallerDist) {
     Remove-Item -LiteralPath $pyInstallerDist -Recurse -Force
 }
@@ -58,7 +58,7 @@ if (Test-Path $packageDir) {
     Remove-Item -LiteralPath $packageDir -Recurse -Force
 }
 
-& $python -m PyInstaller --noconfirm --clean --onedir --name pycell-worker `
+& $python -m PyInstaller --noconfirm --clean --onedir --name pitoceli-worker `
     --distpath $pyInstallerDist --workpath target\pyinstaller --specpath target\pyinstaller `
     python\worker.py
 if ($LASTEXITCODE -ne 0) {
@@ -66,17 +66,17 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 New-Item -ItemType Directory -Path $workerPackageDir -Force | Out-Null
-Copy-Item -LiteralPath "target\release\pycell.exe" -Destination $packageDir
-Copy-Item -Path (Join-Path $pyInstallerDist "pycell-worker\*") -Destination $workerPackageDir -Recurse
+Copy-Item -LiteralPath "target\release\pitoceli.exe" -Destination $packageDir
+Copy-Item -Path (Join-Path $pyInstallerDist "pitoceli-worker\*") -Destination $workerPackageDir -Recurse
 
-& $python tests\test_packaged_worker.py (Join-Path $workerPackageDir "pycell-worker.exe")
+& $python tests\test_packaged_worker.py (Join-Path $workerPackageDir "pitoceli-worker.exe")
 if ($LASTEXITCODE -ne 0) {
     throw "The packaged Python worker did not pass its smoke test."
 }
 
 $versionLine = Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1
 if (-not $versionLine) {
-    throw "Could not read the PyCell version from Cargo.toml."
+    throw "Could not read the Pitoceli version from Cargo.toml."
 }
 $version = $versionLine.Matches[0].Groups[1].Value
 $innoCompiler = Get-Command iscc.exe -ErrorAction SilentlyContinue
@@ -94,9 +94,9 @@ if (-not $iscc) {
     throw "Install Inno Setup 6 to create the Windows installer."
 }
 
-& $iscc "/DAppVersion=$version" "packaging\pycell.iss"
+& $iscc "/DAppVersion=$version" "packaging\pitoceli.iss"
 if ($LASTEXITCODE -ne 0) {
     throw "Inno Setup could not create the installer."
 }
 
-Write-Output "Installer created: dist\installer\PyCell-Setup-$version.exe"
+Write-Output "Installer created: dist\installer\Pitoceli-Setup-$version.exe"

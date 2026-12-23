@@ -123,9 +123,9 @@ def handle(message):
         try:
             with contextlib.redirect_stdout(output):
                 try:
-                    compiled = compile(code, "<pycell>", "eval")
+                    compiled = compile(code, "<pitoceli>", "eval")
                 except SyntaxError:
-                    compiled = compile(code, "<pycell>", "exec")
+                    compiled = compile(code, "<pitoceli>", "exec")
                     exec(compiled, namespace)
                 else:
                     result = eval(compiled, namespace)

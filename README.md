@@ -1,14 +1,14 @@
-# PyCell
+# Pitoceli
 
-PyCell is a desktop spreadsheet for Python. It displays pandas DataFrames,
+Pitoceli is a desktop spreadsheet for Python. It displays pandas DataFrames,
 NumPy 2D arrays, and rectangular lists as worksheets in one persistent Python
 session. The Python bar runs expressions and statements; editing a worksheet
 cell writes the value back to its Python object.
 
 ## Install on Windows
 
-Download the latest `PyCell-Setup-*.exe` from
-[GitHub Releases](https://github.com/mpgauley/PyCell/releases/latest). The
+Download the latest `Pitoceli-Setup-*.exe` from
+[GitHub Releases](https://github.com/mpgauley/Pitoceli/releases/latest). The
 per-user installer includes the application and its Python/pandas runtime, so
 Rust and Python do not need to be installed separately.
 
@@ -28,6 +28,9 @@ installing the requirements into `.venv`.
 To build the Windows installer locally, install Inno Setup 6 and run
 `.\packaging\build-windows.ps1` from PowerShell. Pushing a `v*` version tag
 builds the installer and publishes it as a GitHub Release asset.
+
+Workbooks continue to use the `.pcel` format and remain compatible with
+existing PyCell files.
 
 The starter workbook contains `sales` (a DataFrame) and `matrix` (a NumPy
 array). Try commands such as `sales.head()` or

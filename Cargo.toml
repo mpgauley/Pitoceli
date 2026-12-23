@@ -1,6 +1,6 @@
 [package]
-name = "pycell"
-version = "0.1.0"
+name = "pitoceli"
+version = "0.1.1"
 edition = "2021"
 
 [dependencies]

@@ -14,12 +14,12 @@ if (-not $vsInstallPath) {
 }
 
 $vsDevCmd = Join-Path $vsInstallPath "Common7\Tools\VsDevCmd.bat"
-if (-not ("PyCell.NativePath" -as [type])) {
-    Add-Type -Namespace PyCell -Name NativePath -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)] public static extern uint GetShortPathName(string longPath, System.Text.StringBuilder shortPath, uint bufferSize);'
+if (-not ("Pitoceli.NativePath" -as [type])) {
+    Add-Type -Namespace Pitoceli -Name NativePath -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)] public static extern uint GetShortPathName(string longPath, System.Text.StringBuilder shortPath, uint bufferSize);'
 }
 
 $vsDevCmdBuffer = New-Object System.Text.StringBuilder 4096
-$vsDevCmdLength = [PyCell.NativePath]::GetShortPathName($vsDevCmd, $vsDevCmdBuffer, $vsDevCmdBuffer.Capacity)
+$vsDevCmdLength = [Pitoceli.NativePath]::GetShortPathName($vsDevCmd, $vsDevCmdBuffer, $vsDevCmdBuffer.Capacity)
 if ($vsDevCmdLength -eq 0) {
     throw "Could not resolve the Visual Studio developer command script."
 }
@@ -29,9 +29,9 @@ if ($vsDevCmdShort -match "\s") {
 }
 
 $projectPathBuffer = New-Object System.Text.StringBuilder 4096
-$projectPathLength = [PyCell.NativePath]::GetShortPathName($PSScriptRoot, $projectPathBuffer, $projectPathBuffer.Capacity)
+$projectPathLength = [Pitoceli.NativePath]::GetShortPathName($PSScriptRoot, $projectPathBuffer, $projectPathBuffer.Capacity)
 if ($projectPathLength -eq 0) {
-    throw "Could not resolve the PyCell project directory."
+    throw "Could not resolve the Pitoceli project directory."
 }
 $projectPathShort = $projectPathBuffer.ToString()
 if ($projectPathShort -match "\s") {
@@ -48,5 +48,5 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
 $command = "call $vsDevCmdShort -arch=x64 -host_arch=x64 >nul && cd /d $projectPathShort && cargo run --release"
 & $env:ComSpec /c $command
 if ($LASTEXITCODE -ne 0) {
-    throw "PyCell could not be built or started (exit code $LASTEXITCODE)."
+    throw "Pitoceli could not be built or started (exit code $LASTEXITCODE)."
 }

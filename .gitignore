@@ -1,6 +1,6 @@
 .venv/
 target/
 dist/
-pycell-worker.spec
+pitoceli-worker.spec
 __pycache__/
 *.py[cod]

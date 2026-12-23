@@ -32,10 +32,10 @@ jobs:
         run: |
           $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
           $tag = "v$version"
-          $asset = ".\dist\installer\PyCell-Setup-$version.exe"
+          $asset = ".\dist\installer\Pitoceli-Setup-$version.exe"
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag --repo $env:GITHUB_REPOSITORY --title "PyCell $tag" --generate-notes
+            gh release create $tag --repo $env:GITHUB_REPOSITORY --title "Pitoceli $tag" --generate-notes
             if ($LASTEXITCODE -ne 0) { throw "Could not create GitHub release $tag" }
           }
           gh release upload $tag $asset --repo $env:GITHUB_REPOSITORY --clobber

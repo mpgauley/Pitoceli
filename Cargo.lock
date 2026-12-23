@@ -2345,6 +2345,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "pitoceli"
+version = "0.1.1"
+dependencies = [
+ "eframe",
+ "rfd",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2442,16 +2452,6 @@ name = "pxfm"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9d5207175643fe365c695fd1305b42d6092df342c55a9e9468fed7f65b6ad54f"
-
-[[package]]
-name = "pycell"
-version = "0.1.0"
-dependencies = [
- "eframe",
- "rfd",
- "serde",
- "serde_json",
-]
 
 [[package]]
 name = "quick-xml"

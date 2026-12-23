@@ -40,7 +40,7 @@ impl PythonWorker {
             .and_then(|path| path.parent().map(Path::to_path_buf));
         let bundled_worker = executable_dir
             .as_ref()
-            .map(|path| path.join("pycell-worker").join("pycell-worker.exe"))
+            .map(|path| path.join("pitoceli-worker").join("pitoceli-worker.exe"))
             .filter(|path| path.is_file());
 
         let mut command = if let Some(worker) = bundled_worker {
@@ -115,7 +115,7 @@ impl Drop for PythonWorker {
     }
 }
 
-struct PyCellApp {
+struct PitoceliApp {
     worker: Option<PythonWorker>,
     sheets: Vec<Sheet>,
     active_sheet: usize,
@@ -126,7 +126,7 @@ struct PyCellApp {
     workbook_path: Option<PathBuf>,
 }
 
-impl PyCellApp {
+impl PitoceliApp {
     fn new() -> Self {
         let mut app = Self {
             worker: None,
@@ -212,7 +212,7 @@ impl PyCellApp {
         }
         .or_else(|| {
             rfd::FileDialog::new()
-                .add_filter("PyCell workbook", &["pcel"])
+                .add_filter("Pitoceli workbook", &["pcel"])
                 .set_file_name("workbook.pcel")
                 .save_file()
         });
@@ -241,7 +241,7 @@ impl PyCellApp {
 
     fn load_workbook(&mut self) {
         let Some(path) = rfd::FileDialog::new()
-            .add_filter("PyCell workbook", &["pcel"])
+            .add_filter("Pitoceli workbook", &["pcel"])
             .pick_file()
         else {
             return;
@@ -280,13 +280,13 @@ impl PyCellApp {
     }
 }
 
-impl eframe::App for PyCellApp {
+impl eframe::App for PitoceliApp {
     fn update(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
         context.set_visuals(egui::Visuals::light());
 
         egui::TopBottomPanel::top("titlebar").show(context, |ui| {
             ui.horizontal(|ui| {
-                ui.heading("PyCell");
+                ui.heading("Pitoceli");
                 ui.separator();
                 ui.label(
                     self.workbook_path
@@ -464,8 +464,8 @@ fn environment_label() -> String {
         .ok()
         .and_then(|path| path.parent().map(Path::to_path_buf))
         .map(|path| {
-            path.join("pycell-worker")
-                .join("pycell-worker.exe")
+            path.join("pitoceli-worker")
+                .join("pitoceli-worker.exe")
                 .is_file()
         })
         .unwrap_or(false)
@@ -491,8 +491,8 @@ fn main() -> eframe::Result<()> {
         ..Default::default()
     };
     eframe::run_native(
-        "PyCell",
+        "Pitoceli",
         options,
-        Box::new(|_creation_context| Ok(Box::new(PyCellApp::new()))),
+        Box::new(|_creation_context| Ok(Box::new(PitoceliApp::new()))),
     )
 }
