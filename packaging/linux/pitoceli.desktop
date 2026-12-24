@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Pitoceli
+Comment=Python-powered desktop spreadsheet
+Exec=/usr/bin/pitoceli
+Terminal=false
+Categories=Office;Spreadsheet;

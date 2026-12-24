@@ -1,0 +1,9 @@
+Package: pitoceli
+Version: @VERSION@
+Section: office
+Priority: optional
+Architecture: amd64
+Maintainer: Matthew Gauley
+Depends: libc6 (>= 2.35), libgtk-3-0, libgl1, libssl3, libx11-6, libx11-xcb1, libxcb1, libxcb-randr0, libxcb-render0, libxcb-shape0, libxcb-xfixes0, libxcb-xinerama0, libxcb-xkb1, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-cursor0, libwayland-egl1, libxcursor1, libxi6, libxrandr2, libxinerama1
+Description: Python-powered desktop spreadsheet
+ Pitoceli is a desktop spreadsheet for Python DataFrames and arrays.

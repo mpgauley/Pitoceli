@@ -60,6 +60,7 @@ if (Test-Path $packageDir) {
 
 & $python -m PyInstaller --noconfirm --clean --onedir --name pitoceli-worker `
     --distpath $pyInstallerDist --workpath target\pyinstaller --specpath target\pyinstaller `
+    --collect-all pip `
     python\worker.py
 if ($LASTEXITCODE -ne 0) {
     throw "The bundled Python worker could not be built."

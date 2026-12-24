@@ -20,13 +20,13 @@ def main():
         response = json.loads(process.stdout.readline())
         if not response.get("ok"):
             raise AssertionError(response.get("error", "Worker snapshot failed"))
-        if [sheet["name"] for sheet in response["sheets"]] != ["sales", "matrix"]:
-            raise AssertionError("Bundled worker did not return the starter worksheets")
+        if [sheet["name"] for sheet in response["sheets"]] != ["Frame1"]:
+            raise AssertionError("Bundled worker did not return the starter worksheet")
 
-        process.stdin.write(json.dumps({"action": "eval", "code": "sales.shape"}) + "\n")
+        process.stdin.write(json.dumps({"action": "eval", "code": "Frame1.shape"}) + "\n")
         process.stdin.flush()
         response = json.loads(process.stdout.readline())
-        if not response.get("ok") or response.get("result") != "(4, 3)":
+        if not response.get("ok") or response.get("result") != "(1, 1)":
             raise AssertionError("Bundled pandas and NumPy evaluation failed")
     finally:
         process.terminate()
